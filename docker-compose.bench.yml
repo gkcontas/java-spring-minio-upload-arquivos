@@ -1,0 +1,9 @@
+# Override para medicao: dados do MinIO em memoria, para que o numero medido seja
+# o caminho da aplicacao e nao o disco da maquina, que oscila depois de alguns
+# GB gravados.
+#   docker compose -f docker-compose.yml -f docker-compose.bench.yml up -d
+services:
+  minio:
+    volumes: !reset []
+    tmpfs:
+      - /bitnami/minio/data:size=6g,uid=1001,gid=1001
