@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: object-storage-files
+  datasource:
+    url: jdbc:postgresql://localhost:5432/files
+    username: files
+    password: files
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
