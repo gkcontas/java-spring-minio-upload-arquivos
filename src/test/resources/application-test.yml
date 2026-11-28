@@ -1,0 +1,11 @@
+files:
+  maintenance:
+    # tests trigger the jobs by hand and assert on the state they created
+    scheduled: false
+    # tests run one at a time, nothing is in flight: no age protection needed
+    orphan-min-age: 0s
+    stale-multipart-age: 0s
+  storage:
+    part-size: 5MB
+    max-streamed-size: 32MB
+    max-presigned-size: 16MB

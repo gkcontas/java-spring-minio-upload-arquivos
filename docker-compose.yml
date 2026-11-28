@@ -28,7 +28,10 @@ services:
     volumes:
       - minio-data:/bitnami/minio/data
     healthcheck:
-      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
+      # O entrypoint sobe o MinIO uma vez em segundo plano para se configurar e
+      # depois reinicia: o health so vale com o setup.sh encerrado. O [s] evita
+      # que o pgrep encontre a propria linha de comando do healthcheck.
+      test: ["CMD-SHELL", "! pgrep -f 'minio/[s]etup.sh' >/dev/null && curl -fs http://localhost:9000/minio/health/live"]
       interval: 5s
       timeout: 3s
       retries: 10

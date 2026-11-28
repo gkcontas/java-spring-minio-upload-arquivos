@@ -11,6 +11,49 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  # The proxy download runs on the MVC async executor. Without virtual threads
+  # that is the auto-configured applicationTaskExecutor, 8 threads: the ninth
+  # concurrent download waits for one of the first eight to finish.
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    async:
+      # Unset, Tomcat's async timeout (30 s) cuts any download that takes longer.
+      request-timeout: 30m
+  servlet:
+    multipart:
+      # Only the /files/form endpoint uses it. The default limit is 1 MB, and the
+      # whole file is written to `location` before the controller runs.
+      max-file-size: 2GB
+      max-request-size: 2GB
+      file-size-threshold: 0
+
+files:
+  storage:
+    endpoint: http://localhost:9000
+    public-endpoint: http://localhost:9000
+    region: us-east-1
+    access-key: files-admin
+    secret-key: files-secret
+    bucket: files
+    upload-url-ttl: 10m
+    upload-grace: 30m
+    download-url-ttl: 5m
+    part-size: 8MB
+    max-presigned-size: 1GB
+    max-streamed-size: 2GB
+    max-connections: 50
+    # Each part waits for the storage to persist it before answering; sent one
+    # at a time, the upload is mostly waiting. 4 in flight = 5 buffers of 8 MB
+    # per upload: memory is the price of the throughput.
+    parallel-parts: 4
+  maintenance:
+    scheduled: true
+    delete-batch-size: 1000
+    reconcile-batch-size: 500
+    orphan-min-age: 1h
+    stale-multipart-age: 24h
 
 management:
   endpoints:
